@@ -1,0 +1,550 @@
+{
+  "name": "Retail360_Medallion_Pipeline",
+  "email_notifications": {
+    "on_failure": [
+      "charankovvali@gmail.com"
+    ],
+    "no_alert_for_skipped_runs": false
+  },
+  "webhook_notifications": {},
+  "timeout_seconds": 3600,
+  "schedule": {
+    "quartz_cron_expression": "0 0 2 * * ?",
+    "timezone_id": "Asia/Kolkata",
+    "pause_status": "UNPAUSED"
+  },
+  "max_concurrent_runs": 1,
+  "tasks": [
+    {
+      "task_key": "initialize_pipeline",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/05_Orchestration/Initialize_Pipeline",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "bronze_customers",
+      "depends_on": [
+        {
+          "task_key": "initialize_pipeline"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/02_Bronze/Ingest_Customers",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "bronze_orders",
+      "depends_on": [
+        {
+          "task_key": "initialize_pipeline"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/02_Bronze/Ingest_Orders",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "bronze_payments",
+      "depends_on": [
+        {
+          "task_key": "initialize_pipeline"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/02_Bronze/Ingest_Payments",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "bronze_products",
+      "depends_on": [
+        {
+          "task_key": "initialize_pipeline"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/02_Bronze/Ingest_Products",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "bronze_returns",
+      "depends_on": [
+        {
+          "task_key": "initialize_pipeline"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/02_Bronze/Ingest_Returns",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "silver_customers",
+      "depends_on": [
+        {
+          "task_key": "bronze_returns"
+        },
+        {
+          "task_key": "bronze_products"
+        },
+        {
+          "task_key": "bronze_payments"
+        },
+        {
+          "task_key": "bronze_customers"
+        },
+        {
+          "task_key": "bronze_orders"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/03_Silver/Transform_Customers",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "silver_products",
+      "depends_on": [
+        {
+          "task_key": "bronze_returns"
+        },
+        {
+          "task_key": "bronze_products"
+        },
+        {
+          "task_key": "bronze_payments"
+        },
+        {
+          "task_key": "bronze_customers"
+        },
+        {
+          "task_key": "bronze_orders"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/03_Silver/Transform_Products",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "silver_orders",
+      "depends_on": [
+        {
+          "task_key": "silver_customers"
+        },
+        {
+          "task_key": "silver_products"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/03_Silver/Transform_Orders",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "disable_auto_optimization": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "silver_payments",
+      "depends_on": [
+        {
+          "task_key": "silver_orders"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/03_Silver/Transform_Payments",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "silver_returns",
+      "depends_on": [
+        {
+          "task_key": "silver_orders"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/03_Silver/Transform_Returns",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "silver_sales_transactions",
+      "depends_on": [
+        {
+          "task_key": "silver_payments"
+        },
+        {
+          "task_key": "silver_returns"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/03_Silver/Consolidate_Sales",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "data_quality_validation",
+      "depends_on": [
+        {
+          "task_key": "silver_sales_transactions"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/05_Orchestration/Validate_Data_Quality",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 0,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "gold_customer_summary",
+      "depends_on": [
+        {
+          "task_key": "data_quality_validation"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/04_Gold/Customer_Summary",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "gold_daily_sales",
+      "depends_on": [
+        {
+          "task_key": "data_quality_validation"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/04_Gold/Daily_Sales_Summary",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "gold_payment_performance",
+      "depends_on": [
+        {
+          "task_key": "data_quality_validation"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/04_Gold/Payment_Performance",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "gold_product_performance",
+      "depends_on": [
+        {
+          "task_key": "data_quality_validation"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/04_Gold/Product_Performance",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "gold_regional_sales",
+      "depends_on": [
+        {
+          "task_key": "data_quality_validation"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/04_Gold/Regional_Sales",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "gold_returns_analysis",
+      "depends_on": [
+        {
+          "task_key": "data_quality_validation"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/04_Gold/Returns_Analysis",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 2,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "finalize_pipeline",
+      "depends_on": [
+        {
+          "task_key": "gold_product_performance"
+        },
+        {
+          "task_key": "gold_payment_performance"
+        },
+        {
+          "task_key": "gold_regional_sales"
+        },
+        {
+          "task_key": "gold_customer_summary"
+        },
+        {
+          "task_key": "gold_daily_sales"
+        },
+        {
+          "task_key": "gold_returns_analysis"
+        }
+      ],
+      "run_if": "ALL_DONE",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/charankovvali@gmail.com/retail360/05_Orchestration/Finalize_Pipeline",
+        "base_parameters": {
+          "pipeline_run_id": "{{job.run_id}}"
+        },
+        "source": "WORKSPACE"
+      },
+      "max_retries": 0,
+      "min_retry_interval_millis": 300000,
+      "retry_on_timeout": false,
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    }
+  ],
+  "queue": {
+    "enabled": true
+  },
+  "parameters": [
+    {
+      "name": "catalog_name",
+      "default": "retail360"
+    },
+    {
+      "name": "source_volume",
+      "default": "source_files"
+    },
+    {
+      "name": "processing_date",
+      "default": "{{job.start_time.iso_date}}"
+    },
+    {
+      "name": "load_type",
+      "default": "incremental"
+    },
+    {
+      "name": "environment",
+      "default": "dev"
+    },
+    {
+      "name": "rejection_threshold",
+      "default": "5"
+    }
+  ],
+  "performance_target": "PERFORMANCE_OPTIMIZED"
+}
